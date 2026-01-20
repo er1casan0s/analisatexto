@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AvaliaTexto ✏️📄 - Sistema Corrigido</title>
+    <!-- Favicon de folha com lápis -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✏️📄</text></svg>">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary-color: #1f3c58;
+            --secondary-color: #2c5364;
+            --accent-color: #2980b9;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #c0392b;
+            --light-color: #f1f6f9;
+            --dark-color: #333;
+            --border-radius: 12px;
+            --box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.8rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 992px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section, .results-section {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+            color: var(--primary-color);
+            font-size: 1rem;
+        }
+
+        .optional {
+            font-weight: normal;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 15px;
+            margin-top: 5px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            font-family: "Segoe UI", Arial, sans-serif;
+            transition: var(--transition);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.2);
+        }
+
+        textarea {
+            height: 300px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 140px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(0,0,0,0.1);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .analisar {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .analisar:hover:not(:disabled) {
+            background: #1f6391;
+        }
+
+        .enem {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .enem:hover:not(:disabled) {
+            background: #a93226;
+        }
+
+        .limpar {
+            background: #bdc3c7;
+            color: var(--dark-color);
+        }
+
+        .limpar:hover {
+            background: #a1a9af;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .loading-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(41, 128, 185, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-color);
+        }
+
+        .nota-container {
+            text-align: center;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nota {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--success-color);
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .nota-baixa {
+            color: var(--danger-color);
+        }
+
+        .nota-media {
+            color: var(--warning-color);
+        }
+
+        .nota-label {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .competencia {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--accent-color);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .competencia:nth-child(1) { animation-delay: 0.1s; }
+        .competencia:nth-child(2) { animation-delay: 0.2s; }
+        .competencia:nth-child(3) { animation-delay: 0.3s; }
+        .competencia:nth-child(4) { animation-delay: 0.4s; }
+        .competencia:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .competencia:hover {
+            transform: translateX(5px);
+        }
+
+        .competencia-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .competencia-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+        }
+
+        .competencia-score {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+
+        .competencia-desc {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+
+        .competencia-feedback {
+            background: var(--light-color);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            border-left: 3px solid var(--warning-color);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .stat-box:nth-child(1) { animation-delay: 0.6s; }
+        .stat-box:nth-child(2) { animation-delay: 0.7s; }
+        .stat-box:nth-child(3) { animation-delay: 0.8s; }
+        .stat-box:nth-child(4) { animation-delay: 0.9s; }
+        .stat-box:nth-child(5) { animation-delay: 1.0s; }
+        .stat-box:nth-child(6) { animation-delay: 1.1s; }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .error-message {
+            background: rgba(192, 57, 43, 0.1);
+            color: var(--danger-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--danger-color);
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            color: white;
+            opacity: 0.85;
+            margin-top: 40px;
+        }
+
+        /* Responsividade adicional */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .input-section, .results-section {
+                padding: 20px;
+            }
+            
+            button {
+                min-width: 100%;
+            }
+            
+            .nota {
+                font-size: 3rem;
+            }
+            
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .competencia-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .competencia-score {
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>✏️📄 AvaliaTexto</h1>
+            <p>Análise rigorosa de redações com correção no padrão ENEM</p>
+        </header>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="app-container">
+            <section class="input-section">
+                <div class="input-group">
+                    <label for="titulo">Título da Redação <span class="optional">(opcional)</span></label>
+                    <input type="text" id="titulo" placeholder="Digite o título da sua redação">
+                </div>
+
+                <div class="input-group">
+                    <label for="tema">Tema da Redação <span class="optional">(opcional)</span></label>
+                    <input type="text" id="tema" placeholder="Ex: Os desafios da educação digital no Brasil">
+                </div>
+
+                <div class="input-group">
+                    <label for="texto">Texto para análise</label>
+                    <textarea id="texto" placeholder="Digite ou cole sua redação aqui..."></textarea>
+                    <div style="text-align: right; margin-top: 5px; font-size: 0.9rem; color: #666;">
+                        <span id="charCount">0</span> caracteres
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button class="analisar" id="btnAnalisar" onclick="iniciarAnalise(false)">
+                        <span>📊</span> Análise Geral
+                    </button>
+                    <button class="enem" id="btnEnem" onclick="iniciarAnalise(true)">
+                        <span>🎓</span> Corrigir – Padrão ENEM
+                    </button>
+                    <button class="limpar" onclick="limparTudo()">
+                        <span>🗑️</span> Limpar Tudo
+                    </button>
+                </div>
+            </section>
+
+            <section class="results-section" id="resultsSection">
+                <div class="results-header">
+                    <h2>Resultado da Análise</h2>
+                    <div id="modoAnalise" style="font-weight: 600; color: var(--accent-color);">Modo: Geral</div>
+                </div>
+
+                <div id="loadingState" style="display: none; text-align: center; padding: 50px;">
+                    <div class="loading-spinner" style="margin: 0 auto 20px;"></div>
+                    <p style="color: #666; font-size: 1.1rem;">Analisando sua redação...</p>
+                    <p style="color: #888; font-size: 0.9rem; margin-top: 10px;">Isso pode levar alguns segundos</p>
+                </div>
+
+                <div class="nota-container" id="notaContainer" style="display: none;">
+                    <div class="nota" id="notaFinal">0/100</div>
+                    <div class="nota-label" id="notaLabel">Nota Final</div>
+                </div>
+
+                <div id="criteriosList"></div>
+
+                <div class="stats-container" id="statsContainer" style="display: none;"></div>
+            </section>
+        </div>
+
+        <footer>
+            © 2026 – AvaliaTexto | Sistema de Análise de Redações
+        </footer>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const textoArea = document.getElementById("texto");
+        const charCount = document.getElementById("charCount");
+        const errorMessage = document.getElementById("errorMessage");
+        const resultsSection = document.getElementById("resultsSection");
+        const notaContainer = document.getElementById("notaContainer");
+        const criteriosList = document.getElementById("criteriosList");
+        const statsContainer = document.getElementById("statsContainer");
+        const modoAnalise = document.getElementById("modoAnalise");
+        const loadingState = document.getElementById("loadingState");
+        const btnAnalisar = document.getElementById("btnAnalisar");
+        const btnEnem = document.getElementById("btnEnem");
+
+        // Contador de caracteres
+        textoArea.addEventListener("input", () => {
+            const text = textoArea.value;
+            charCount.textContent = text.length;
+            
+            if (text.trim() === "") {
+                notaContainer.style.display = "none";
+                statsContainer.style.display = "none";
+                criteriosList.innerHTML = "";
+                errorMessage.style.display = "none";
+            }
+        });
+
+        function limparTudo() {
+            document.getElementById("titulo").value = "";
+            document.getElementById("tema").value = "";
+            textoArea.value = "";
+            charCount.textContent = "0";
+            notaContainer.style.display = "none";
+            statsContainer.style.display = "none";
+            criteriosList.innerHTML = "";
+            errorMessage.style.display = "none";
+            loadingState.style.display = "none";
+        }
+
+        function mostrarErro(mensagem) {
+            errorMessage.textContent = mensagem;
+            errorMessage.style.display = "block";
+            
+            setTimeout(() => {
+                errorMessage.style.display = "none";
+            }, 5000);
+        }
+
+        // Função para iniciar análise com animação
+        function iniciarAnalise(modoENEM) {
+            const texto = textoArea.value.trim();
+            
+            // Validações
+            if (texto.length < 80) {
+                mostrarErro("Texto muito curto para análise. Mínimo de 80 caracteres.");
+                return;
+            }
+            
+            if (texto.length > 5000) {
+                mostrarErro("Texto muito longo. Limite de 5000 caracteres.");
+                return;
+            }
+            
+            // Desabilitar botões durante a análise
+            btnAnalisar.disabled = true;
+            btnEnem.disabled = true;
+            
+            // Mostrar estado de carregamento
+            loadingState.style.display = "block";
+            notaContainer.style.display = "none";
+            statsContainer.style.display = "none";
+            criteriosList.innerHTML = "";
+            
+            // Definir modo de análise
+            modoAnalise.textContent = modoENEM ? "Modo: Padrão ENEM" : "Modo: Análise Geral";
+            
+            // Simular processamento com tempo variável baseado no tamanho do texto
+            const tempoProcessamento = Math.min(2000, Math.max(500, texto.length / 10));
+            
+            // Usar setTimeout para simular processamento assíncrono
+            setTimeout(() => {
+                // Realizar análise
+                const analise = realizarAnaliseRigorosa(texto, modoENEM);
+                
+                // Exibir resultados
+                exibirResultados(analise, modoENEM);
+                
+                // Habilitar botões novamente
+                btnAnalisar.disabled = false;
+                btnEnem.disabled = false;
+                
+                // Esconder estado de carregamento
+                loadingState.style.display = "none";
+            }, tempoProcessamento);
+        }
+
+        // Função principal de análise
+        function realizarAnaliseRigorosa(texto, modoENEM) {
+            const titulo = document.getElementById("titulo").value.trim();
+            const tema = document.getElementById("tema").value.trim().toLowerCase();
+            const textoLower = texto.toLowerCase();
+            
+            // Análise básica do texto
+            const palavras = texto.split(/\s+/).filter(p => p.length > 0);
+            const paragrafos = texto.split("\n").filter(p => p.trim() !== "");
+            const frases = texto.split(/[.!?]+/).filter(f => f.trim() !== "");
+            
+            // Análise de qualidade do texto
+            const qualidadeTexto = avaliarQualidadeGeral(texto, palavras, paragrafos, frases);
+            
+            // Verificar se é um texto sério ou algo inadequado
+            const textoInadequado = detectarTextoInadequado(texto, palavras, frases);
+            
+            // Competências ENEM
+            let competencias = [];
+            
+            // Competência 1 - Domínio da norma padrão
+            let c1Pontos = 0;
+            const errosGramaticais = contarErrosGramaticais(texto);
+            const qualidadeLinguistica = avaliarQualidadeLinguistica(texto);
+            
+            if (textoInadequado) {
+                c1Pontos = 0;
+            } else if (errosGramaticais > 10 || qualidadeLinguistica < 3) {
+                c1Pontos = 40;
+            } else if (errosGramaticais > 5 || qualidadeLinguistica < 5) {
+                c1Pontos = 80;
+            } else if (errosGramaticais > 2 || qualidadeLinguistica < 7) {
+                c1Pontos = 120;
+            } else if (errosGramaticais > 0 || qualidadeLinguistica < 9) {
+                c1Pontos = 160;
+            } else {
+                c1Pontos = 200;
+            }
+            
+            competencias.push({
+                id: 1,
+                nome: "Domínio da Norma Padrão",
+                descricao: "Avalia o uso correto da gramática, ortografia e pontuação.",
+                pontos: c1Pontos,
+                maxPontos: 200,
+                feedback: gerarFeedbackC1(errosGramaticais, qualidadeLinguistica, textoInadequado)
+            });
+            
+            // Competência 2 - Compreensão do tema
+            let c2Pontos = 0;
+            
+            if (textoInadequado) {
+                c2Pontos = 0;
+            } else if (tema && tema.trim() !== "") {
+                const relevanciaTema = avaliarRelevanciaParaTema(texto, tema);
+                c2Pontos = Math.floor(relevanciaTema * 200);
+            } else {
+                const coerencia = avaliarCoerenciaTexto(texto);
+                c2Pontos = Math.floor(coerencia * 200);
+            }
+            
+            competencias.push({
+                id: 2,
+                nome: "Compreensão do Tema",
+                descricao: "Avalia se o texto aborda adequadamente o tema proposto.",
+                pontos: c2Pontos,
+                maxPontos: 200,
+                feedback: gerarFeedbackC2(tema, textoLower, textoInadequado)
+            });
+            
+            // Competência 3 - Argumentação
+            let c3Pontos = 0;
+            
+            if (textoInadequado) {
+                c3Pontos = 0;
+            } else {
+                const qualidadeArgumentativa = avaliarArgumentacao(texto, palavras, frases);
+                c3Pontos = Math.floor(qualidadeArgumentativa * 200);
+                
+                if (paragrafos.length < 2) c3Pontos = Math.max(0, c3Pontos - 100);
+                if (frases.length < 3) c3Pontos = Math.max(0, c3Pontos - 80);
+            }
+            
+            competencias.push({
+                id: 3,
+                nome: "Argumentação e Desenvolvimento",
+                descricao: "Avalia a capacidade de argumentação e organização de ideias.",
+                pontos: c3Pontos,
+                maxPontos: 200,
+                feedback: gerarFeedbackC3(textoInadequado, paragrafos.length, frases.length, palavras.length)
+            });
+            
+            // Competência 4 - Coesão textual
+            let c4Pontos = 0;
+            
+            if (textoInadequado) {
+                c4Pontos = 0;
+            } else {
+                const qualidadeCoesao = avaliarCoesaoTexto(texto);
+                c4Pontos = Math.floor(qualidadeCoesao * 200);
+            }
+            
+            competencias.push({
+                id: 4,
+                nome: "Coesão Textual",
+                descricao: "Avalia a ligação entre ideias e parágrafos através de elementos coesivos.",
+                pontos: c4Pontos,
+                maxPontos: 200,
+                feedback: gerarFeedbackC4(textoInadequado, qualidadeCoesao)
+            });
+            
+            // Competência 5 - Proposta de intervenção (apenas ENEM)
+            if (modoENEM) {
+                let c5Pontos = 0;
+                
+                if (textoInadequado) {
+                    c5Pontos = 0;
+                } else {
+                    const propostaDetectada = detectarPropostaIntervencao(texto);
+                    const qualidadeProposta = avaliarQualidadeProposta(texto);
+                    c5Pontos = propostaDetectada ? Math.floor(qualidadeProposta * 200) : 40;
+                }
+                
+                competencias.push({
+                    id: 5,
+                    nome: "Proposta de Intervenção",
+                    descricao: "Avalia a proposta de solução para o problema abordado.",
+                    pontos: c5Pontos,
+                    maxPontos: 200,
+                    feedback: gerarFeedbackC5(textoInadequado, texto)
+                });
+            }
+            
+            // Calcular nota total
+            let totalPontos = competencias.reduce((total, c) => total + c.pontos, 0);
+            const maxTotal = competencias.reduce((total, c) => total + c.maxPontos, 0);
+            
+            if (textoInadequado) {
+                totalPontos = Math.floor(totalPontos * 0.2);
+            }
+            
+            const notaPercentual = (totalPontos / maxTotal) * 100;
+            
+            // Estatísticas
+            const estatisticas = [
+                { label: "Palavras", value: palavras.length },
+                { label: "Parágrafos", value: paragrafos.length },
+                { label: "Frases", value: frases.length },
+                { label: "Erros gramaticais", value: errosGramaticais },
+                { label: "Nível de adequação", value: textoInadequado ? "Muito baixo" : "Aceitável" },
+                { label: "Qualidade linguística", value: `${Math.round(qualidadeLinguistica)}/10` }
+            ];
+            
+            return {
+                competencias,
+                totalPontos,
+                maxTotal,
+                notaPercentual,
+                estatisticas,
+                modoENEM,
+                textoInadequado
+            };
+        }
+
+        // Funções de análise auxiliares
+        function detectarTextoInadequado(texto, palavras, frases) {
+            const textoLower = texto.toLowerCase();
+            
+            const padroesInadequados = [
+                /(fazer|preparar|cozinhar).*(caldo|sopa|comida|receita|macarrao|macarrão)/i,
+                /(pega|pegar|bota|botar|coloca|colocar).*(panela|fogão|geladeira|pia)/i,
+                /(agua|água).*(panela|ferver|cozinhar)/i,
+                /^.{1,150}$/,
+                /(\b\w+\b)(?:\s+\1){3,}/i,
+                /\b(eu|você|ele|ela)\b.*?\b(eu|você|ele|ela)\b.*?\b(eu|você|ele|ela)\b/i,
+                /\b(ai|tipo|sei la|daí|né|tá)\b/gi
+            ];
+            
+            for (const padrao of padroesInadequados) {
+                if (padrao.test(texto)) {
+                    return true;
+                }
+            }
+            
+            if (frases.length < 3) return true;
+            if (palavras.length < 50) return true;
+            
+            const palavrasReceita = ['coloque', 'adicione', 'misture', 'leve ao fogo', 'ferva', 'cozinhe', 'tempere', 'sirva'];
+            const contagemReceita = palavrasReceita.filter(palavra => textoLower.includes(palavra)).length;
+            if (contagemReceita >= 2) return true;
+            
+            return false;
+        }
+
+        function avaliarQualidadeLinguistica(texto) {
+            let qualidade = 5;
+            
+            const errosConcordancia = (texto.match(/\b(os|as)\s+\w+[a]$|\b(o|a)\s+\w+[s]$/gi) || []).length;
+            const errosPontuacao = (texto.match(/[,.]{2,}|[!?]{2,}|[,.]\s*[,.]/g) || []).length;
+            const palavrasColoquiais = (texto.match(/\b(ai|tipo|daí|mano|cara|véi|tá|né)\b/gi) || []).length;
+            const frasesSemVerbo = texto.split(/[.!?]+/).filter(f => {
+                const palavrasFrase = f.trim().split(/\s+/);
+                return palavrasFrase.length > 3 && !/\b(é|são|era|foram|está|estão|vai|vão|pode|podem|deve|devem)\b/i.test(f);
+            }).length;
+            
+            qualidade -= (errosConcordancia * 0.5);
+            qualidade -= (errosPontuacao * 0.3);
+            qualidade -= (palavrasColoquiais * 0.2);
+            qualidade -= (frasesSemVerbo * 0.4);
+            
+            const palavrasComplexas = (texto.match(/\b(portanto|entretanto|contudo|todavia|outrossim|consequentemente|adicionalmente)\b/gi) || []).length;
+            qualidade += (palavrasComplexas * 0.2);
+            
+            return Math.max(0, Math.min(10, Math.round(qualidade * 10) / 10));
+        }
+
+        function contarErrosGramaticais(texto) {
+            let erros = 0;
+            
+            erros += (texto.match(/\bnós\s+(vai|vão|faz|fazem|é|são)\b/gi) || []).length;
+            erros += (texto.match(/\beu\s+(vamos|fazemos|somos|vão|fazem|são)\b/gi) || []).length;
+            erros += (texto.match(/\bele\s+(fazemos|somos|vamos|fazem|são)\b/gi) || []).length;
+            erros += (texto.match(/\b(mim\s+fazer|mim\s+ver|mim\s+dizer)\b/gi) || []).length;
+            erros += (texto.match(/\b(mais\s+menos|menos\s+mais)\b/gi) || []).length;
+            erros += (texto.match(/\s[,.]|[,.]\s{2,}/g) || []).length;
+            
+            return erros;
+        }
+
+        function avaliarRelevanciaParaTema(texto, tema) {
+            if (!tema || tema.trim() === "") return 0.5;
+            
+            const palavrasTema = tema.toLowerCase().split(/\s+/).filter(p => p.length > 3);
+            const textoLower = texto.toLowerCase();
+            
+            if (palavrasTema.length === 0) return 0.5;
+            
+            let menciones = 0;
+            for (const palavra of palavrasTema) {
+                if (textoLower.includes(palavra)) {
+                    menciones++;
+                }
+            }
+            
+            return menciones / palavrasTema.length;
+        }
+
+        function avaliarCoerenciaTexto(texto) {
+            const frases = texto.split(/[.!?]+/).filter(f => f.trim().length > 0);
+            if (frases.length < 2) return 0.1;
+            
+            let relacoes = 0;
+            const conectivos = ['portanto', 'além disso', 'contudo', 'entretanto', 'assim', 'dessa forma', 'por outro lado'];
+            
+            for (let i = 1; i < frases.length; i++) {
+                const fraseAtual = frases[i].toLowerCase();
+                const fraseAnterior = frases[i-1].toLowerCase();
+                
+                for (const conectivo of conectivos) {
+                    if (fraseAtual.includes(conectivo)) {
+                        relacoes++;
+                        break;
+                    }
+                }
+                
+                const palavrasAtual = fraseAtual.split(/\s+/).filter(p => p.length > 3);
+                const palavrasAnterior = fraseAnterior.split(/\s+/).filter(p => p.length > 3);
+                
+                const palavrasComuns = palavrasAtual.filter(p => palavrasAnterior.includes(p));
+                if (palavrasComuns.length > 0) {
+                    relacoes += 0.5;
+                }
+            }
+            
+            return Math.min(1, relacoes / frases.length);
+        }
+
+        function avaliarArgumentacao(texto, palavras, frases) {
+            if (frases.length < 3) return 0.1;
+            
+            let qualidade = 0;
+            
+            const marcadoresArgumentativos = [
+                'porque', 'pois', 'devido a', 'visto que', 'uma vez que',
+                'conforme', 'segundo', 'de acordo com', 'embora', 'apesar de',
+                'isso demonstra', 'isso prova', 'isso indica', 'logo', 'portanto'
+            ];
+            
+            let marcadoresEncontrados = 0;
+            for (const marcador of marcadoresArgumentativos) {
+                const regex = new RegExp(marcador, 'gi');
+                const matches = texto.match(regex);
+                if (matches) marcadoresEncontrados += matches.length;
+            }
+            
+            qualidade += Math.min(0.5, marcadoresEncontrados / frases.length * 0.5);
+            
+            const temExemplos = /(por exemplo|como exemplo|a título de ilustração|por instância)/gi.test(texto) ||
+                               /\d+%/gi.test(texto) ||
+                               /(estudo|pesquisa|dados|estatística)/gi.test(texto);
+            
+            if (temExemplos) qualidade += 0.3;
+            
+            const temConclusao = /(em conclusão|conclui-se|portanto|assim sendo|dessa forma|em suma)/gi.test(texto);
+            if (temConclusao) qualidade += 0.2;
+            
+            return Math.min(1, qualidade);
+        }
+
+        function avaliarCoesaoTexto(texto) {
+            const frases = texto.split(/[.!?]+/).filter(f => f.trim().length > 0);
+            if (frases.length < 2) return 0.1;
+            
+            let coesao = 0;
+            
+            const conectivos = [
+                'além disso', 'por outro lado', 'entretanto', 'no entanto',
+                'assim sendo', 'dessa forma', 'portanto', 'consequentemente',
+                'em primeiro lugar', 'em segundo lugar', 'finalmente',
+                'por exemplo', 'isto é', 'ou seja'
+            ];
+            
+            let conectivosEncontrados = 0;
+            for (const conectivo of conectivos) {
+                const regex = new RegExp(conectivo, 'gi');
+                const matches = texto.match(regex);
+                if (matches) conectivosEncontrados += matches.length;
+            }
+            
+            coesao += Math.min(0.6, conectivosEncontrados / frases.length * 0.6);
+            
+            const pronomes = /\b(ele|ela|eles|elas|este|esta|isto|esse|essa|isso|o qual|a qual)\b/gi;
+            const matchesPronomes = (texto.match(pronomes) || []).length;
+            coesao += Math.min(0.4, matchesPronomes / frases.length * 0.4);
+            
+            return Math.min(1, coesao);
+        }
+
+        function avaliarQualidadeProposta(texto) {
+            const textoLower = texto.toLowerCase();
+            let qualidade = 0;
+            
+            const elementos = {
+                agente: /(governo|estado|município|escola|sociedade|família)/gi,
+                ação: /(implementar|criar|estabelecer|desenvolver|promover|fomentar)/gi,
+                meio: /(leis|políticas|programas|projetos|campanhas|recursos)/gi,
+                detalhamento: /(através de|por meio de|com o objetivo de|visando|para que)/gi,
+                viabilidade: /(viável|possível|exequível|praticável|realizável)/gi
+            };
+            
+            let elementosPresentes = 0;
+            for (const [elemento, regex] of Object.entries(elementos)) {
+                if (regex.test(textoLower)) {
+                    elementosPresentes++;
+                }
+            }
+            
+            qualidade = elementosPresentes / Object.keys(elementos).length;
+            
+            return qualidade;
+        }
+
+        function avaliarQualidadeGeral(texto, palavras, paragrafos, frases) {
+            let qualidade = 0;
+            
+            if (palavras.length >= 200) qualidade += 0.2;
+            else if (palavras.length >= 100) qualidade += 0.1;
+            
+            if (paragrafos.length >= 4) qualidade += 0.2;
+            else if (paragrafos.length >= 2) qualidade += 0.1;
+            
+            const mediaPalavrasPorFrase = palavras.length / frases.length;
+            if (mediaPalavrasPorFrase >= 15 && mediaPalavrasPorFrase <= 25) qualidade += 0.2;
+            else if (mediaPalavrasPorFrase >= 10) qualidade += 0.1;
+            
+            const palavrasUnicas = new Set(palavras.map(p => p.toLowerCase()));
+            const diversidade = palavrasUnicas.size / palavras.length;
+            if (diversidade > 0.7) qualidade += 0.2;
+            else if (diversidade > 0.5) qualidade += 0.1;
+            
+            const elementosDiscursivos = /(introdução|desenvolvimento|conclusão|portanto|assim sendo)/gi;
+            if (elementosDiscursivos.test(texto)) qualidade += 0.2;
+            
+            return Math.min(1, qualidade);
+        }
+
+        // Funções de feedback
+        function gerarFeedbackC1(errosGramaticais, qualidadeLinguistica, textoInadequado) {
+            if (textoInadequado) {
+                return "❌ TEXTO INADEQUADO - O texto não apresenta características de uma redação formal. Parece ser uma receita ou instrução cotidiana, não um texto dissertativo-argumentativo.";
+            } else if (qualidadeLinguistica < 3) {
+                return "⚠️ GRAVES PROBLEMAS - Muitos erros gramaticais e uso inadequado da língua. Recomenda-se estudo da norma padrão.";
+            } else if (qualidadeLinguistica < 5) {
+                return "⚠️ PROBLEMAS SIGNIFICATIVOS - Vários erros de concordância e pontuação. Necessita revisão cuidadosa.";
+            } else if (qualidadeLinguistica < 7) {
+                return "📝 REGULAR - Alguns erros foram detectados. Atenção à concordância verbal e pontuação.";
+            } else if (qualidadeLinguistica < 9) {
+                return "👍 BOM - Poucos erros. Apenas pequenos ajustes necessários.";
+            } else {
+                return "✅ EXCELENTE - Domínio pleno da norma padrão da língua portuguesa.";
+            }
+        }
+
+        function gerarFeedbackC2(tema, textoLower, textoInadequado) {
+            if (textoInadequado) {
+                return "❌ SEM RELAÇÃO COM TEMA - O texto não aborda nenhum tema dissertativo. Parece ser uma instrução de culinária.";
+            } else if (!tema || tema.trim() === "") {
+                return "ℹ️ Nenhum tema especificado para análise de adequação.";
+            } else {
+                const palavrasTema = tema.split(/\s+/).filter(p => p.length > 3);
+                const menciones = palavrasTema.filter(p => textoLower.includes(p)).length;
+                const percentual = palavrasTema.length > 0 ? menciones / palavrasTema.length : 0;
+                
+                if (percentual > 0.7) {
+                    return "✅ EXCELENTE - O texto aborda consistentemente o tema proposto.";
+                } else if (percentual > 0.4) {
+                    return "👍 ADEQUADO - O texto aborda o tema, mas poderia aprofundar mais alguns aspectos.";
+                } else if (percentual > 0.2) {
+                    return "⚠️ PARCIAL - O texto tangencia o tema, mas não o aborda de forma completa.";
+                } else {
+                    return "❌ FUGA AO TEMA - O texto não aborda adequadamente o tema proposto.";
+                }
+            }
+        }
+
+        function gerarFeedbackC3(textoInadequado, numParagrafos, numFrases, numPalavras) {
+            if (textoInadequado) {
+                return "❌ SEM ESTRUTURA ARGUMENTATIVA - O texto não apresenta introdução, desenvolvimento e conclusão. É uma simples instrução.";
+            } else if (numParagrafos < 2 || numFrases < 4) {
+                return "⚠️ ESTRUTURA INSUFICIENTE - Texto muito curto ou mal estruturado. Desenvolva mais suas ideias.";
+            } else if (numParagrafos < 4) {
+                return "📝 ESTRUTURA BÁSICA - Texto possui alguma organização, mas poderia ter mais parágrafos e desenvolvimento.";
+            } else {
+                return "👍 BOA ESTRUTURA - Texto bem organizado com introdução, desenvolvimento e conclusão.";
+            }
+        }
+
+        function gerarFeedbackC4(textoInadequado, qualidadeCoesao) {
+            if (textoInadequado) {
+                return "❌ SEM COESÃO - As ideias não estão conectadas de forma lógica. O texto é uma sequência de instruções desconexas.";
+            } else if (qualidadeCoesao < 0.3) {
+                return "⚠️ COESÃO FRACA - Faltam conectivos e as ideias não fluem bem. Use mais elementos de ligação.";
+            } else if (qualidadeCoesao < 0.6) {
+                return "📝 COESÃO REGULAR - Alguns conectivos presentes, mas poderia melhorar a ligação entre as ideias.";
+            } else {
+                return "👍 BOA COESÃO - Uso adequado de conectivos e transições entre ideias.";
+            }
+        }
+
+        function gerarFeedbackC5(textoInadequado, texto) {
+            if (textoInadequado) {
+                return "❌ SEM PROPOSTA - O texto não apresenta nenhuma proposta de intervenção, pois não aborda um problema social.";
+            }
+            
+            const propostaDetectada = detectarPropostaIntervencao(texto);
+            const qualidadeProposta = avaliarQualidadeProposta(texto);
+            
+            if (!propostaDetectada) {
+                return "⚠️ PROPOSTA INEXISTENTE - Não foi identificada uma proposta de intervenção clara.";
+            } else if (qualidadeProposta < 0.4) {
+                return "⚠️ PROPOSTA FRACA - A proposta existe mas é vaga ou pouco detalhada.";
+            } else if (qualidadeProposta < 0.7) {
+                return "📝 PROPOSTA ADEQUADA - Proposta presente, mas poderia ser mais detalhada.";
+            } else {
+                return "👍 BOA PROPOSTA - Proposta bem elaborada, com agente, ação e detalhamento.";
+            }
+        }
+
+        function detectarPropostaIntervencao(texto) {
+            const indicadores = [
+                "solução", "medida", "ação", "intervenção", "proposta",
+                "necessário", "precisa-se", "deve-se", "é fundamental",
+                "governo", "política", "lei", "projeto", "iniciativa"
+            ];
+            
+            const textoLower = texto.toLowerCase();
+            return indicadores.some(ind => textoLower.includes(ind));
+        }
+
+        // Função para exibir resultados
+        function exibirResultados(analise, modoENEM) {
+            // Atualizar nota
+            const notaFinal = document.getElementById("notaFinal");
+            const notaLabel = document.getElementById("notaLabel");
+            
+            // Determinar cor da nota
+            const notaPercentual = analise.notaPercentual;
+            notaFinal.className = "nota";
+            
+            if (notaPercentual < 40) {
+                notaFinal.classList.add("nota-baixa");
+            } else if (notaPercentual < 70) {
+                notaFinal.classList.add("nota-media");
+            }
+            
+            if (modoENEM) {
+                notaFinal.textContent = `${analise.totalPontos}/1000`;
+                notaLabel.textContent = "Nota ENEM (0-1000)";
+            } else {
+                notaFinal.textContent = `${notaPercentual.toFixed(1)}/100`;
+                notaLabel.textContent = "Nota Percentual (0-100)";
+            }
+            
+            // Mostrar container da nota
+            notaContainer.style.display = "block";
+            
+            // Exibir competências
+            criteriosList.innerHTML = '';
+            analise.competencias.forEach(competencia => {
+                const competenciaEl = document.createElement("div");
+                competenciaEl.className = "competencia";
+                
+                const percentual = (competencia.pontos / competencia.maxPontos) * 100;
+                const corNota = percentual >= 80 ? "var(--success-color)" : 
+                               percentual >= 60 ? "var(--warning-color)" : 
+                               "var(--danger-color)";
+                
+                competenciaEl.innerHTML = `
+                    <div class="competencia-header">
+                        <div class="competencia-title">C${competencia.id} – ${competencia.nome}</div>
+                        <div class="competencia-score" style="color: ${corNota}">${competencia.pontos}/${competencia.maxPontos}</div>
+                    </div>
+                    <div class="competencia-desc">${competencia.descricao}</div>
+                    <div class="competencia-feedback">${competencia.feedback}</div>
+                `;
+                
+                criteriosList.appendChild(competenciaEl);
+            });
+            
+            // Exibir estatísticas
+            statsContainer.innerHTML = '';
+            analise.estatisticas.forEach((stat, index) => {
+                const statEl = document.createElement("div");
+                statEl.className = "stat-box";
+                statEl.style.animationDelay = `${0.6 + index * 0.1}s`;
+                statEl.innerHTML = `
+                    <span class="stat-value">${stat.value}</span>
+                    <span class="stat-label">${stat.label}</span>
+                `;
+                statsContainer.appendChild(statEl);
+            });
+            
+            // Mostrar container de estatísticas
+            statsContainer.style.display = "grid";
+            
+            // Adicionar aviso se texto for inadequado
+            if (analise.textoInadequado) {
+                const aviso = document.createElement("div");
+                aviso.className = "error-message";
+                aviso.style.display = "block";
+                aviso.style.marginTop = "20px";
+                aviso.innerHTML = `
+                    <strong>⚠️ AVISO IMPORTANTE:</strong> Este texto foi identificado como inadequado para uma redação dissertativa-argumentativa. 
+                    Parece ser uma receita ou instrução cotidiana, não um texto acadêmico. Por isso, recebeu uma nota muito baixa.
+                `;
+                criteriosList.parentNode.insertBefore(aviso, criteriosList.nextSibling);
+            }
+        }
+    </script>
+</body>
+</html>
